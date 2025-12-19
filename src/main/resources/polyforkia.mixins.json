@@ -2,7 +2,9 @@
 	"required": true,
 	"package": "cc.unilock.polyforkia.mixin",
 	"compatibilityLevel": "JAVA_21",
-	"mixins": [],
+	"mixins": [
+		"AnvilMenuMixin"
+	],
 	"injectors": {
 		"defaultRequire": 1
 	}
