@@ -12,8 +12,6 @@ import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -31,8 +29,6 @@ public class Polyforkia implements ModInitializer {
 	private static final DynamicCommandExceptionType ERROR_INVALID_ITEM_TAG = new DynamicCommandExceptionType(
 		object -> Component.literal("Unknown item tag: "+object)
 	);
-
-	private static final TagKey<Item> CARNIVORE_FOODS = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("ancestralarchetypes", "carnivore_foods"));
 	
 	@Override
 	public void onInitialize() {
