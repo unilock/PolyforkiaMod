@@ -3,7 +3,8 @@
 	"package": "cc.unilock.polyforkia.mixin",
 	"compatibilityLevel": "JAVA_21",
 	"mixins": [
-		"AnvilMenuMixin"
+		"fabrication.AnvilMenuMixin",
+		"tinkerers_smithing.AnvilMenuMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

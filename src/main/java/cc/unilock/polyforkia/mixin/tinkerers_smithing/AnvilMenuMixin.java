@@ -169,7 +169,7 @@
  * Library.
  */
 
-package cc.unilock.polyforkia.mixin;
+package cc.unilock.polyforkia.mixin.tinkerers_smithing;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import net.minecraft.core.component.DataComponents;
