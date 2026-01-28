@@ -3,7 +3,6 @@
 	"package": "cc.unilock.polyforkia.mixin",
 	"compatibilityLevel": "JAVA_21",
 	"mixins": [
-		"VillagerTradesEnchantBookForEmeraldsMixin",
 		"fabrication.AnvilMenuMixin",
 		"tinkerers_smithing.AnvilMenuMixin"
 	],

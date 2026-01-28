@@ -12,6 +12,7 @@ import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.item.Item;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -39,7 +40,7 @@ public class Polyforkia implements ModInitializer {
 		});
 
 		CommandRegistrationCallback.EVENT.register((dispatcher, buildContext, selection) -> {
-			dispatcher.register(literal("polyforkia").requires(ctx -> ctx.hasPermission(4))
+			dispatcher.register(literal("polyforkia").requires(ctx -> ctx.permissions().hasPermission(Permissions.COMMANDS_OWNER))
 				.then(literal("dump")
 					.then(literal("items_with")
 						.then(literal("component")
