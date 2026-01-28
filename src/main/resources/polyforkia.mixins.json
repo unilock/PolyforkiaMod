@@ -3,7 +3,9 @@
 	"package": "cc.unilock.polyforkia.mixin",
 	"compatibilityLevel": "JAVA_21",
 	"mixins": [
-		"fabrication.AnvilMenuMixin",
+		"fabrication.anvil_full_repair.AnvilMenuMixin",
+		"fabrication.hide_armor.LivingEntityMixin",
+		"fabrication.hide_armor.ServerEntityMixin",
 		"tinkerers_smithing.AnvilMenuMixin"
 	],
 	"injectors": {

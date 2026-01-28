@@ -1,7 +1,7 @@
 /**
- * This class taken from Fabrication (https://github.com/FalsehoodMC/Fabrication/blob/3.0/1.21/src/main/java/com/unascribed/fabrication/mixin/f_balance/anvil_full_repair/MixinAnvilScreenHandler.java).
+ * This class taken from Fabrication (https://github.com/FalsehoodMC/Fabrication/blob/3.0/1.21/src/main/java/com/unascribed/fabrication/mixin/b_utility/hide_armor/MixinEntityTrackerEntry.java).
  * License:
- * 
+ *
  * MIT License
  *
  * Copyright (c) 2020-2022 Una Thompson (unascribed), SFort, and contributors
@@ -25,17 +25,30 @@
  * SOFTWARE.
  */
 
-package cc.unilock.polyforkia.mixin.fabrication;
+package cc.unilock.polyforkia.mixin.fabrication.hide_armor;
 
-import net.minecraft.world.inventory.AnvilMenu;
+import cc.unilock.polyforkia.feature.HideArmor;
+import com.mojang.datafixers.util.Pair;
+import net.minecraft.server.level.ServerEntity;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ItemStack;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 
-@Mixin(AnvilMenu.class)
-public class AnvilMenuMixin {
-	@ModifyArg(method = "createResult", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;setDamageValue(I)V"))
-	private int fullRepair(int damage) {
-		return 0;
+import java.util.List;
+
+@Mixin(ServerEntity.class)
+public class ServerEntityMixin {
+	@Shadow
+	@Final
+	private Entity entity;
+
+	@ModifyArg(method = "sendPairingData", at = @At(value = "INVOKE", target = "Lnet/minecraft/network/protocol/game/ClientboundSetEquipmentPacket;<init>(ILjava/util/List;)V"))
+	private List<Pair<EquipmentSlot, ItemStack>> muddle(List<Pair<EquipmentSlot, ItemStack>> list) {
+		return HideArmor.muddle(this.entity, list);
 	}
 }

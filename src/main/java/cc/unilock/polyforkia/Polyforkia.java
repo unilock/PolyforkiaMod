@@ -1,5 +1,6 @@
 package cc.unilock.polyforkia;
 
+import cc.unilock.polyforkia.feature.HideArmor;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import net.fabricmc.api.ModInitializer;
@@ -11,6 +12,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.item.Item;
@@ -34,6 +36,8 @@ public class Polyforkia implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		LOGGER.info("Polyforkia...");
+
+		HideArmor.init();
 
 		ServerPlayerEvents.JOIN.register(player -> {
 			player.sendSystemMessage(Component.literal("Welcome!§f§a§i§r§x§a§e§r§o"));
@@ -78,5 +82,9 @@ public class Polyforkia implements ModInitializer {
 				)
 			);
 		});
+	}
+
+	public static Identifier id(String path) {
+		return Identifier.fromNamespaceAndPath(MOD_ID, path);
 	}
 }
