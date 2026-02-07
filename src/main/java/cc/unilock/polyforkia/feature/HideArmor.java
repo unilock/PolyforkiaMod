@@ -29,11 +29,11 @@ package cc.unilock.polyforkia.feature;
 
 import cc.unilock.polyforkia.Polyforkia;
 import com.google.common.collect.Lists;
+import com.google.common.collect.Sets;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.datafixers.util.Pair;
-import com.mojang.serialization.Codec;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -45,16 +45,15 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 
-import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
 
 import static net.minecraft.commands.Commands.literal;
 
 @SuppressWarnings("UnstableApiUsage")
 public class HideArmor {
-	// TODO: AttachmentType<Set<EquipmentSlot>>
-	public static final AttachmentType<List<EquipmentSlot>> SUPPRESSED_SLOTS = AttachmentRegistry.create(Polyforkia.id("suppressed_slots"), builder -> builder.persistent(Codec.list(EquipmentSlot.CODEC)).copyOnDeath().initializer(() -> new ArrayList<>(EnumSet.noneOf(EquipmentSlot.class))));
+	public static final AttachmentType<Set<EquipmentSlot>> SUPPRESSED_SLOTS = AttachmentRegistry.create(Polyforkia.id("suppressed_slots"), builder -> builder.persistent(EquipmentSlot.CODEC.listOf().xmap(list -> Sets.newEnumSet(list, EquipmentSlot.class), Lists::newArrayList)).copyOnDeath().initializer(() -> EnumSet.noneOf(EquipmentSlot.class)));
 
 	public static void init() {
 		CommandRegistrationCallback.EVENT.register((dispatcher, buildContext, selection) -> {
@@ -80,7 +79,7 @@ public class HideArmor {
 	private static int toggle(CommandContext<CommandSourceStack> ctx, boolean hide, EquipmentSlot... slots) throws CommandSyntaxException {
 		ServerPlayer player = ctx.getSource().getPlayerOrException();
 
-		List<EquipmentSlot> suppressed = player.getAttachedOrCreate(SUPPRESSED_SLOTS);
+		Set<EquipmentSlot> suppressed = player.getAttachedOrCreate(SUPPRESSED_SLOTS);
 		int toggled = 0;
 		for (EquipmentSlot slot : slots) {
 			if (hide) {
@@ -112,8 +111,8 @@ public class HideArmor {
 
 	public static List<Pair<EquipmentSlot, ItemStack>> muddle(Entity entity, List<Pair<EquipmentSlot, ItemStack>> equipmentList) {
 		if (entity.hasAttached(SUPPRESSED_SLOTS)) {
-			List<EquipmentSlot> slots = entity.getAttachedOrThrow(SUPPRESSED_SLOTS);
-			return Lists.transform(equipmentList, (pair) -> slots.contains(pair.getFirst()) ? Pair.of(pair.getFirst(), ItemStack.EMPTY) : pair);
+			Set<EquipmentSlot> slots = entity.getAttachedOrThrow(SUPPRESSED_SLOTS);
+			return Lists.transform(equipmentList, pair -> (pair != null && slots.contains(pair.getFirst())) ? Pair.of(pair.getFirst(), ItemStack.EMPTY) : pair);
 		}
 		return equipmentList;
 	}

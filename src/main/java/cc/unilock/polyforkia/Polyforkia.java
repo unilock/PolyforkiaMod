@@ -43,6 +43,7 @@ public class Polyforkia implements ModInitializer {
 			player.sendSystemMessage(Component.literal("Welcome!§f§a§i§r§x§a§e§r§o"));
 		});
 
+		// TODO: Port NeoForge's command
 		CommandRegistrationCallback.EVENT.register((dispatcher, buildContext, selection) -> {
 			dispatcher.register(literal("polyforkia").requires(ctx -> ctx.permissions().hasPermission(Permissions.COMMANDS_OWNER))
 				.then(literal("dump")
