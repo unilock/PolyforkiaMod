@@ -1,12 +1,13 @@
 {
 	"required": true,
 	"package": "cc.unilock.polyforkia.mixin",
-	"compatibilityLevel": "JAVA_21",
+	"compatibilityLevel": "JAVA_25",
 	"mixins": [
-		"fabrication.anvil_full_repair.AnvilMenuMixin",
 		"fabrication.hide_armor.LivingEntityMixin",
-		"fabrication.hide_armor.ServerEntityMixin",
-		"tinkerers_smithing.AnvilMenuMixin"
+		"fabrication.hide_armor.ServerEntityMixin"
+	],
+	"client": [
+		"fabrication.hide_armor.HumanoidArmorLayerMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

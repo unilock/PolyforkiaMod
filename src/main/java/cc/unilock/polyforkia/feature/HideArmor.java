@@ -37,8 +37,11 @@ import com.mojang.datafixers.util.Pair;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.fabricmc.fabric.impl.attachment.sync.clientbound.ClientboundAttachmentSyncPayload;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.protocol.game.ClientboundSetEquipmentPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -47,13 +50,19 @@ import net.minecraft.world.item.ItemStack;
 
 import java.util.EnumSet;
 import java.util.List;
-import java.util.Set;
 
 import static net.minecraft.commands.Commands.literal;
 
 @SuppressWarnings("UnstableApiUsage")
 public class HideArmor {
-	public static final AttachmentType<Set<EquipmentSlot>> SUPPRESSED_SLOTS = AttachmentRegistry.create(Polyforkia.id("suppressed_slots"), builder -> builder.persistent(EquipmentSlot.CODEC.listOf().xmap(list -> Sets.newEnumSet(list, EquipmentSlot.class), Lists::newArrayList)).copyOnDeath().initializer(() -> EnumSet.noneOf(EquipmentSlot.class)));
+	public static final AttachmentType<EnumSet<EquipmentSlot>> SUPPRESSED_SLOTS = AttachmentRegistry.create(
+		Polyforkia.id("suppressed_slots"),
+		builder -> builder
+			.persistent(EquipmentSlot.CODEC.listOf().xmap(list -> Sets.newEnumSet(list, EquipmentSlot.class), Lists::newArrayList))
+			.syncWith(EquipmentSlot.STREAM_CODEC.apply(ByteBufCodecs.list()).map(list -> Sets.newEnumSet(list, EquipmentSlot.class), Lists::newArrayList), (_, player) -> ServerPlayNetworking.canSend(player, ClientboundAttachmentSyncPayload.TYPE))
+			.copyOnDeath()
+			.initializer(() -> EnumSet.noneOf(EquipmentSlot.class))
+	);
 
 	public static void init() {
 		CommandRegistrationCallback.EVENT.register((dispatcher, buildContext, selection) -> {
@@ -79,7 +88,7 @@ public class HideArmor {
 	private static int toggle(CommandContext<CommandSourceStack> ctx, boolean hide, EquipmentSlot... slots) throws CommandSyntaxException {
 		ServerPlayer player = ctx.getSource().getPlayerOrException();
 
-		Set<EquipmentSlot> suppressed = player.getAttachedOrCreate(SUPPRESSED_SLOTS);
+		EnumSet<EquipmentSlot> suppressed = player.getAttachedOrCreate(SUPPRESSED_SLOTS);
 		int toggled = 0;
 		for (EquipmentSlot slot : slots) {
 			if (hide) {
@@ -100,7 +109,6 @@ public class HideArmor {
 		}
 
 		player.level().getChunkSource().sendToTrackingPlayers(player, new ClientboundSetEquipmentPacket(player.getId(), muddled));
-//		sendSuppressedSlotsForSelf(player);
 
 		String verb = hide ? "hidden" : "shown";
 		Component msg = toggled > 0 ? Component.literal((toggled == 4 ? "All" : toggled)+" armor slots "+verb) : Component.literal("All specified slots are already "+verb);
@@ -110,10 +118,13 @@ public class HideArmor {
 	}
 
 	public static List<Pair<EquipmentSlot, ItemStack>> muddle(Entity entity, List<Pair<EquipmentSlot, ItemStack>> equipmentList) {
+		return Lists.transform(equipmentList, pair -> (pair != null && getSuppressedSlots(entity).contains(pair.getFirst())) ? Pair.of(pair.getFirst(), ItemStack.EMPTY) : pair);
+	}
+
+	public static EnumSet<EquipmentSlot> getSuppressedSlots(Entity entity) {
 		if (entity.hasAttached(SUPPRESSED_SLOTS)) {
-			Set<EquipmentSlot> slots = entity.getAttachedOrThrow(SUPPRESSED_SLOTS);
-			return Lists.transform(equipmentList, pair -> (pair != null && slots.contains(pair.getFirst())) ? Pair.of(pair.getFirst(), ItemStack.EMPTY) : pair);
+			return entity.getAttachedOrThrow(SUPPRESSED_SLOTS);
 		}
-		return equipmentList;
+		return EnumSet.noneOf(EquipmentSlot.class);
 	}
 }
